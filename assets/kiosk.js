@@ -17,6 +17,9 @@ async function refresh() {
   try {
     board = await api('board');
     syncServerClock(board.ts, board.tz);
+    // Bateaux par nom : ordre alphabétique de la langue, sans tenir compte des majuscules ni des accents,
+    // nombres dans l'ordre naturel (« Filippi 2 » avant « Filippi 10 »)
+    board.boats.sort((a, b) => a.name.localeCompare(b.name, window.APP.lang, { sensitivity: 'base', numeric: true }));
     renderBoard();
   } catch (e) {
     toast(e.message, 'err');
@@ -108,7 +111,10 @@ function seatDots(b, filled = 0) {
 }
 
 function renderBoats() {
-  const types = [...new Set(board.boats.map(b => b.type))];
+  // Filtres de type dans l'ordre des types (Administration › Types de bateaux), pas dans celui des noms
+  const types = [...new Map([...board.boats]
+    .sort((a, b) => a.sort_order - b.sort_order || a.type.localeCompare(b.type))
+    .map(b => [b.type, true])).keys()];
   $('type-filter').innerHTML = [`<button type="button" data-type="" aria-pressed="${!state.typeFilter}">${esc(t('ui.all'))}</button>`]
     .concat(types.map(ty => `<button type="button" data-type="${esc(ty)}" aria-pressed="${state.typeFilter === ty}">${esc(ty)}</button>`)).join('');
 
@@ -375,7 +381,7 @@ function fillReport() {
   });
   if (boat) {
     $('report-boat').innerHTML = `<option value="" disabled selected>${esc(t('report.choose_boat'))}</option>`
-      + board.boats.map(b => `<option value="${b.id}">${esc(b.type)} – ${esc(b.name)}</option>`).join('');
+      + board.boats.map(b => `<option value="${b.id}">${esc(b.name)} (${esc(b.type)})</option>`).join('');
   } else {
     $('report-category').innerHTML = `<option value="" disabled selected>${esc(t('report.choose_category'))}</option>`
       + board.equipment_categories.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('');

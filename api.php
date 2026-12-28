@@ -268,7 +268,7 @@ function api_board(): array {
                                  bt.code AS type, bt.seats, bt.coxed, bt.min_brevet, bt.sort_order,
                                  (SELECT COUNT(*) FROM boat_issues i WHERE i.boat_id = b.id AND i.fixed_date IS NULL) AS open_issues
                           FROM boats b JOIN boat_types bt ON bt.id = b.boat_type_id
-                          WHERE b.archived = 0 ORDER BY bt.sort_order, bt.code, b.name");
+                          WHERE b.archived = 0 ORDER BY b.name");
     $st->execute();
     $boats = $st->fetchAll();
     foreach ($boats as &$b) {
