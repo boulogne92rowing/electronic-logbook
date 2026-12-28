@@ -61,6 +61,7 @@ page_head(cfg('club_name') . ' – ' . t('kiosk.title'));
           </div>
           <div class="crew-selected" id="crew-selected" aria-live="polite"></div>
         </div>
+        <p class="notice reserved" id="crew-reserved" role="status" hidden></p>
         <p class="notice alert" id="crew-brevet" role="alert" hidden></p>
         <div class="finder">
           <div class="finder-row">
@@ -96,6 +97,7 @@ page_head(cfg('club_name') . ' – ' . t('kiosk.title'));
           <label><?= h(t('f.observations')) ?>
             <textarea id="start-obs" rows="3"></textarea>
           </label>
+          <p class="notice reserved" id="confirm-reserved" role="status" hidden></p>
           <p class="notice alert" id="confirm-brevet" role="alert" hidden></p>
           <p class="notice warn" id="crew-warning" hidden></p>
         </div>

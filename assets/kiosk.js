@@ -93,6 +93,13 @@ function boatStatus(b) {
   return { cls: '', label: '', disabled: false };
 }
 
+/** Texte de la réservation d'un bateau : « Réservé : … (jusqu'au …) ». */
+function reservedText(b) {
+  if (!b.reserved_note) return '';
+  return t('reserved.label', { note: b.reserved_note })
+    + (b.reserved_until ? ' ' + t('reserved.until', { date: fmtDate(b.reserved_until) }) : '');
+}
+
 function seatDots(b, filled = 0) {
   let html = '';
   for (let i = 0; i < b.seats; i++) html += `<i class="${i < filled ? 'on' : ''}"></i>`;
@@ -108,11 +115,12 @@ function renderBoats() {
   const list = board.boats.filter(b => !state.typeFilter || b.type === state.typeFilter);
   $('boat-grid').innerHTML = list.length ? list.map(b => {
     const s = boatStatus(b);
-    return `<button type="button" class="tile boat-tile ${s.cls}" data-boat="${b.id}" ${s.disabled ? 'disabled' : ''}>
+    return `<button type="button" class="tile boat-tile ${s.cls}${b.reserved_note ? ' is-reserved' : ''}" data-boat="${b.id}" ${s.disabled ? 'disabled' : ''}>
       <span class="bt-type">${esc(b.type)}</span>
       <span class="bt-name">${esc(b.name)}</span>
       <span class="seats">${seatDots(b)}</span>
       ${b.min_brevet ? `<span class="bt-brevet">${esc(t('brevet.required', { n: b.min_brevet }))}</span>` : ''}
+      ${b.reserved_note && !s.disabled ? `<span class="bt-reserved">${esc(reservedText(b))}</span>` : ''}
       ${s.label ? `<span class="bt-status">${esc(s.label)}</span>` : ''}
     </button>`;
   }).join('') : `<p class="empty">${esc(t('wizard.no_boat'))}</p>`;
@@ -132,6 +140,7 @@ $('boat-grid').addEventListener('click', e => {
   state.crew = [];
   state.step = 'crew';
   renderStep();
+  if (state.boat.reserved_note) toast(t('reserved.toast', { text: reservedText(state.boat) }), 'warn');
 });
 
 function maxCrew() { return state.boat.seats + state.boat.coxed; }
@@ -161,6 +170,8 @@ function renderCrew() {
   const alert = brevetAlertHtml();
   $('crew-brevet').hidden = !alert;
   $('crew-brevet').innerHTML = alert;
+  $('crew-reserved').hidden = !b.reserved_note;
+  $('crew-reserved').textContent = reservedText(b);
   $('seat-strip').innerHTML = seatDots(b, state.crew.length);
   $('crew-selected').innerHTML = state.crew.length
     ? state.crew.map((e, i) => {
@@ -268,6 +279,9 @@ function renderConfirm() {
   const alert = brevetAlertHtml();
   $('confirm-brevet').hidden = !alert;
   $('confirm-brevet').innerHTML = alert ? alert + `<br>${esc(t('brevet.alert_go'))}` : '';
+  $('confirm-reserved').hidden = !b.reserved_note;
+  $('confirm-reserved').innerHTML = b.reserved_note
+    ? `<strong>${esc(reservedText(b))}</strong><br>${esc(t('reserved.go'))}` : '';
 }
 
 $('btn-back').addEventListener('click', () => {
@@ -287,8 +301,10 @@ $('btn-next').addEventListener('click', async () => {
       start_time: $('start-time').value, observations: $('start-obs').value,
     }});
     $('wizard').close();
-    toast(t('wizard.started', { boat: state.boat.name }) + (res.brevet_warnings ? ' ' + t('brevet.logged') : ''),
-          res.brevet_warnings ? 'warn' : 'ok');
+    toast(t('wizard.started', { boat: state.boat.name })
+          + (res.reserved ? ' ' + t('reserved.logged') : '')
+          + (res.brevet_warnings ? ' ' + t('brevet.logged') : ''),
+          res.brevet_warnings || res.reserved ? 'warn' : 'ok');
     refresh();
   } catch (e) {
     toast(e.message, 'err');

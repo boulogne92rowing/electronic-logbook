@@ -329,5 +329,18 @@
   "lists.error_too_many": "Liste trop longue ({max} éléments maximum).",
   "lists.error_empty": "Aucune liste trouvée : la première colonne doit contenir un titre puis un élément par ligne.",
   "lists.error_choice": "Choisissez ce que devient « {label} ».",
-  "lists.keeps_other": "« autre » est toujours conservé, en fin de liste, pour les problèmes qui ne correspondent à aucun élément."
+  "lists.keeps_other": "« autre » est toujours conservé, en fin de liste, pour les problèmes qui ne correspondent à aucun élément.",
+  "f.reserved_note": "Réservation",
+  "f.reserved_until": "Réservé jusqu’au",
+  "reserved.hint": "Usage prioritaire affiché sur la borne, sans bloquer le bateau. Ex. : réservé à l’équipage para-aviron. Laisser vide s’il n’y a pas de réservation.",
+  "reserved.until_hint": "Facultatif : la réservation disparaît d’elle-même après cette date.",
+  "reserved.error_note": "Indiquez le texte de la réservation, ou effacez la date.",
+  "reserved.label": "Réservé : {note}",
+  "reserved.until": "(jusqu’au {date})",
+  "reserved.badge": "Réservé",
+  "reserved.expired": "Réservation échue",
+  "reserved.toast": "Attention, bateau réservé. {text}",
+  "reserved.go": "Le départ reste possible ; la réservation sera rappelée dans les observations de la sortie.",
+  "reserved.logged": "Réservation rappelée dans les observations.",
+  "reserved.outing_note": "ℹ Bateau réservé : {note}"
 }

@@ -134,6 +134,12 @@ function crews(array $outingIds): array {
     return $out;
 }
 
+/** Réservation en cours : un texte, et pas de date de fin dépassée. */
+function reservation_active(array $boat): bool {
+    return trim((string)($boat['reserved_note'] ?? '')) !== ''
+        && (empty($boat['reserved_until']) || $boat['reserved_until'] >= date('Y-m-d'));
+}
+
 /** Nom affiché d'un membre d'équipage (invité signalé). */
 function crew_label(array $m): string {
     return !empty($m['guest']) ? t('guest.label', ['name' => $m['name']]) : $m['name'];
@@ -258,13 +264,17 @@ function api_board(): array {
     foreach ($today as &$o) { $o['id'] = (int)$o['id']; $o['crew'] = $c[$o['id']] ?? []; }
     unset($o);
 
-    $boats = $pdo->query("SELECT b.id, b.name, b.unavailable, b.unavailable_reason, b.boat_type_id,
+    $st = $pdo->prepare("SELECT b.id, b.name, b.unavailable, b.unavailable_reason, b.boat_type_id, b.reserved_note, b.reserved_until,
                                  bt.code AS type, bt.seats, bt.coxed, bt.min_brevet, bt.sort_order,
                                  (SELECT COUNT(*) FROM boat_issues i WHERE i.boat_id = b.id AND i.fixed_date IS NULL) AS open_issues
                           FROM boats b JOIN boat_types bt ON bt.id = b.boat_type_id
-                          WHERE b.archived = 0 ORDER BY bt.sort_order, bt.code, b.name")->fetchAll();
+                          WHERE b.archived = 0 ORDER BY bt.sort_order, bt.code, b.name");
+    $st->execute();
+    $boats = $st->fetchAll();
     foreach ($boats as &$b) {
         $b['on_water'] = $onWaterBoats[$b['id']] ?? null;
+        // Réservation en cours seulement (une réservation échue n'est plus affichée)
+        if (!reservation_active($b)) { $b['reserved_note'] = null; $b['reserved_until'] = null; }
         foreach (['id', 'unavailable', 'seats', 'coxed', 'min_brevet', 'open_issues', 'boat_type_id'] as $k) $b[$k] = (int)$b[$k];
     }
     unset($b);
@@ -341,6 +351,9 @@ function api_start_outing(array $b): array {
 
         // Brevet insuffisant : on n'empêche pas le départ, on le note dans les observations.
         $notes = array_map(fn($x) => t('brevet.below_note', ['name' => $x[0], 'level' => brevet_short($x[1]), 'min' => $min]), $below);
+        // Bateau réservé : le départ reste possible, la réservation est rappelée dans les observations
+        $reserved = reservation_active($boat);
+        if ($reserved) array_unshift($notes, t('reserved.outing_note', ['note' => trim($boat['reserved_note'])]));
         $obs = trim(implode("\n", array_filter([trim((string)($b['observations'] ?? '')), ...$notes])));
         $pdo->prepare('INSERT INTO outings (outing_date, start_time, boat_id, min_brevet, observations) VALUES (?, ?, ?, ?, ?)')
             ->execute([date('Y-m-d'), $start, $boatId, $min, $obs ?: null]);
@@ -351,7 +364,7 @@ function api_start_outing(array $b): array {
         $pdo->rollBack();
         throw $e;
     }
-    return ['ok' => true, 'id' => $id, 'brevet_warnings' => count($below)];
+    return ['ok' => true, 'id' => $id, 'brevet_warnings' => count($below), 'reserved' => $reserved];
 }
 
 function api_end_outing(array $b): array {
@@ -569,6 +582,10 @@ function api_save(string $entity, array $data): array {
         && $values['end_time'] < $values['start_time']) {
         $errors['end_time'] = t('error.end_before_start');
     }
+    if ($entity === 'boats' && $values['reserved_until'] !== null && $values['reserved_note'] === null && empty($errors['reserved_until'])) {
+        $errors['reserved_note'] = t('reserved.error_note');
+    }
+
     // Type de problème cohérent avec la cible (bateau / matériel)
     foreach ($e['fields'] as $f => $def) {
         if (!empty($def['ref_filter']) && $values[$f] !== null && empty($errors[$f])

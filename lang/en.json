@@ -329,5 +329,18 @@
   "lists.error_too_many": "List too long ({max} items maximum).",
   "lists.error_empty": "No list found: the first column must hold a title then one item per row.",
   "lists.error_choice": "Choose what happens to “{label}”.",
-  "lists.keeps_other": "“autre” (other) is always kept at the end of the list, for problems that match no item."
+  "lists.keeps_other": "“autre” (other) is always kept at the end of the list, for problems that match no item.",
+  "f.reserved_note": "Reservation",
+  "f.reserved_until": "Reserved until",
+  "reserved.hint": "Priority use shown on the logbook screen, without blocking the boat. E.g.: reserved for the para-rowing crew. Leave empty if there is none.",
+  "reserved.until_hint": "Optional: the reservation disappears by itself after this date.",
+  "reserved.error_note": "Enter the reservation text, or clear the date.",
+  "reserved.label": "Reserved: {note}",
+  "reserved.until": "(until {date})",
+  "reserved.badge": "Reserved",
+  "reserved.expired": "Reservation ended",
+  "reserved.toast": "Note: this boat is reserved. {text}",
+  "reserved.go": "You can still go out; the reservation will be recorded in the outing remarks.",
+  "reserved.logged": "Reservation recorded in the remarks.",
+  "reserved.outing_note": "ℹ Reserved boat: {note}"
 }

@@ -37,6 +37,8 @@ function schema_statements(string $driver): array {
             purchase_date      DATE,
             unavailable        INT NOT NULL DEFAULT 0,
             unavailable_reason VARCHAR(255),
+            reserved_note      VARCHAR(255),        -- réservation (usage prioritaire), saisie par un administrateur ; ne bloque pas
+            reserved_until     DATE,                -- fin de la réservation (incluse) ; vide = sans limite
             comments           TEXT,                -- commentaires repris de l'inventaire (remplacés à chaque import)
             notes              TEXT,                -- notes saisies dans l'application (jamais touchées par l'import)
             archived           INT NOT NULL DEFAULT 0,
@@ -146,7 +148,7 @@ function schema_statements(string $driver): array {
 }
 
 /** Version du schéma : à incrémenter à chaque évolution ajoutée dans schema_migrations(). */
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 /**
  * Évolutions des bases déjà installées.
@@ -178,6 +180,10 @@ function schema_migrations(): array {
             ['boats', 'comments', 'TEXT'],
         ]],
         5 => ['run' => fn(PDO $pdo) => ensure_other_issue_type($pdo)],
+        6 => ['columns' => [
+            ['boats', 'reserved_note',  'VARCHAR(255)'],
+            ['boats', 'reserved_until', 'DATE'],
+        ]],
     ];
 }
 

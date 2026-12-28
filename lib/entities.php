@@ -19,7 +19,7 @@ function entities(): array {
             'search' => ['name', 'inventory_number', 'manufacturer', 'model', 'comments'],
             'option_label' => ['name'],
             'extra_select' => '(SELECT COUNT(*) FROM boat_issues i WHERE i.boat_id = boats.id AND i.fixed_date IS NULL) AS open_issues',
-            'list'   => ['name', 'boat_type_id', 'inventory_number', 'manufacturer', 'model', 'unavailable', 'open_issues'],
+            'list'   => ['name', 'boat_type_id', 'inventory_number', 'manufacturer', 'model', 'unavailable', 'reserved_note', 'open_issues'],
             'fields' => [
                 'name'               => ['type' => 'text', 'required' => true],
                 'boat_type_id'       => ['type' => 'ref', 'ref' => 'boat_types', 'required' => true],
@@ -29,6 +29,8 @@ function entities(): array {
                 'purchase_date'      => ['type' => 'date'],
                 'unavailable'        => ['type' => 'bool'],
                 'unavailable_reason' => ['type' => 'text'],
+                'reserved_note'      => ['type' => 'text', 'hint' => 'reserved.hint'],
+                'reserved_until'     => ['type' => 'date', 'hint' => 'reserved.until_hint'],
                 'comments'           => ['type' => 'textarea', 'hint' => 'boat.comments_hint'],
                 'notes'              => ['type' => 'textarea', 'hint' => 'boat.notes_hint'],
                 'archived'           => ['type' => 'bool'],

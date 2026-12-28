@@ -142,6 +142,15 @@ Pendant le choix de l'équipage, « Ajouter un invité » inscrit une personne e
 (nom et brevet) pour cette seule sortie, sans l'ajouter à la liste des rameurs. Les invités
 occupent une place, comptent dans les alertes de brevet et apparaissent dans les statistiques.
 
+## Réservation d'un bateau
+
+Dans la fiche d'un bateau (administration uniquement), le champ « Réservation » signale un usage
+prioritaire, par exemple « équipage para-aviron PR3 », avec une date de fin facultative. Sur la borne, le
+bateau reste disponible : la réservation est affichée sur sa tuile, rappelée au moment de composer
+l'équipage et du départ, puis notée dans les observations de la sortie si le bateau part quand même.
+Après la date de fin, la réservation n'est plus affichée sur la borne (la liste de l'administration
+l'indique « échue » jusqu'à ce qu'on l'efface).
+
 ## Brevets
 
 Chaque type de bateau a un brevet minimum (0 = aucun) et chaque rameur son plus haut brevet

@@ -235,6 +235,15 @@ dialog::backdrop { background: rgba(8, 24, 27, .6); }
 .issue-box summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 .issue-box[open] { display: grid; gap: 1rem; padding-bottom: 1rem; }
 
+/* Réservation d'un bateau : signalée, jamais bloquante */
+.boat-tile.is-reserved { box-shadow: inset 6px 0 0 var(--series); }
+.bt-reserved {
+  font-size: .85rem; font-weight: 600; color: var(--series); line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.notice.reserved { background: var(--mist); border-left: 6px solid var(--series); color: var(--ink); margin-bottom: 1rem; }
+.badge-reserved { background: color-mix(in oklab, var(--series) 18%, var(--surface)); color: var(--series); }
+
 /* Brevets */
 .bt-brevet { font-size: .85rem; font-weight: 600; color: var(--muted); }
 .rw-brevet { font-size: .85rem; font-weight: 600; color: var(--muted); }

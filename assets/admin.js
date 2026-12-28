@@ -58,6 +58,13 @@ async function initAdmin() {
   function cell(row, f, def) {
     const v = row[f];
     if (f === 'open_issues') return v > 0 ? `<span class="badge badge-warn">${esc(v)}</span>` : '';
+    if (f === 'reserved_note') {
+      if (!v) return '';
+      const expired = row.reserved_until && row.reserved_until < todayISO();
+      const until = row.reserved_until ? ' ' + t('reserved.until', { date: fmtDate(row.reserved_until) }) : '';
+      return `<span class="badge ${expired ? '' : 'badge-reserved'}" title="${esc(v + until)}">${esc(expired ? t('reserved.expired') : t('reserved.badge'))}</span>`
+           + ` <span class="clip">${esc(v)}</span>`;
+    }
     if (!def) return esc(v);
     switch (def.type) {
       case 'bool':
