@@ -1,0 +1,9 @@
+# Base de données : noms des rameurs, sorties, mot de passe d'administration (haché)
+data/*.sqlite
+data/*.sqlite-*
+data/*.db
+# Réglages propres à une installation (mots de passe de base MySQL…)
+config.local.php
+# Fichiers du système et archives
+.DS_Store
+*.zip

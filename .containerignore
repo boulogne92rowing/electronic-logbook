@@ -1,0 +1,6 @@
+data/*.sqlite
+data/*.sqlite-*
+config.local.php
+*.zip
+.git
+.DS_Store
